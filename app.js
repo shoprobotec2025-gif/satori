@@ -247,11 +247,12 @@ function revealCards(cards) {
       const b = batch.filter(c => !c.classList.contains("in"));
       if (!b.length) return;
       b.forEach(c => c.classList.add("in"));
-      gsap.fromTo(b, { y: 60, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1.1, stagger: .1, ease: "expo.out" });
+      // entrada fluida, sin desenfoque: la tarjeta sube y la foto se descubre de abajo hacia arriba
+      gsap.fromTo(b, { y: 70, scale: .97, opacity: 0 },
+        { y: 0, scale: 1, opacity: 1, duration: 1.1, stagger: .12, ease: "power3.out" });
       gsap.fromTo(b.map(c => c.querySelector(".ph")),
-        { filter: blur(20), scale: 1.15 },
-        { filter: blur(0), scale: 1, duration: 1.5, stagger: .1, ease: "power3.out", clearProps: "filter" });
+        { clipPath: "inset(14% 0% 0% 0%)", scale: 1.06 },
+        { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 1.3, stagger: .12, ease: "power3.out", clearProps: "clipPath" });
     }
   });
   // parallax interno de cada foto
