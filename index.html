@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SATORI Flowers &amp; Coffee · Ciudad Victoria</title>
+<meta name="description" content="Las flores más deseadas de Ciudad Victoria. Ramos de rosas, lilys, girasoles, tulipanes y más. Pide por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+  // El hero espera a que el preloader termine (con red de seguridad de 6 s)
+  window.SATORI_READY = new Promise(function (r) { window.__satoriGo = r; setTimeout(r, 6000); });
+  document.documentElement.classList.add("js");
+</script>
+
+<!-- PRELOADER -->
+<div class="preloader" id="preloader" aria-hidden="true">
+  <svg class="pl-bouquet" viewBox="0 0 120 170" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <path class="d" pathLength="1" d="M60 150 L47 74 M60 150 L60 66 M60 150 L73 74"/>
+    <path class="d" pathLength="1" d="M50 96 Q36 92 32 78 Q46 80 50 96 M70 96 Q84 92 88 78 Q74 80 70 96"/>
+    <path class="d" pathLength="1" d="M60 46 m-2.5 0 a2.5 2.5 0 1 1 5 0 a5 5 0 1 1 -10 0 a7.5 7.5 0 1 1 15 0 a10 10 0 1 1 -20 0 a12.5 12.5 0 1 1 25 0"/>
+    <path class="d" pathLength="1" d="M41 64 m-2 0 a2 2 0 1 1 4 0 a4 4 0 1 1 -8 0 a6 6 0 1 1 12 0 a8.5 8.5 0 1 1 -17 0"/>
+    <path class="d" pathLength="1" d="M79 64 m-2 0 a2 2 0 1 1 4 0 a4 4 0 1 1 -8 0 a6 6 0 1 1 12 0 a8.5 8.5 0 1 1 -17 0"/>
+    <path class="d" pathLength="1" d="M30 86 L60 162 L90 86 M30 86 Q60 100 90 86"/>
+    <path class="d" pathLength="1" d="M52 128 Q60 134 68 128 M56 132 L50 142 M64 132 L70 142"/>
+  </svg>
+  <p class="pl-brand">SATORI<span>flowers &amp; coffee</span></p>
+  <div class="pl-count"><b id="plCount">000</b></div>
+</div>
+
+<div class="cursor" id="cursor" aria-hidden="true"><span>Ver</span></div>
+
+<header class="nav">
+  <a class="brand" href="#top">SATORI<span>flowers &amp; coffee</span></a>
+  <nav>
+    <a href="#catalogo">Catálogo</a>
+    <a href="#historia">Nosotros</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+  <div class="nav-right">
+    <button class="nav-cart" id="navCart" type="button" aria-label="Abrir carrito" aria-controls="drawer">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+      <b class="cart-count" id="cartCount" aria-live="polite">0</b>
+    </button>
+    <a class="nav-cta" id="navWa" href="#" target="_blank" rel="noopener">Pedir ahora</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="glow" id="glow"></div>
+    <div class="bokeh back" id="bokehBack" aria-hidden="true"></div>
+    <div class="petals" id="petals" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <div class="eyebrow" id="eyebrow">Ciudad Victoria · Tamaulipas</div>
+
+    <div class="big-word" id="bigWord" aria-hidden="true"><span></span></div>
+
+    <div class="stage" id="stage">
+      <img class="bouquet" id="bouquetA" alt="Ramo Satori">
+      <img class="bouquet" id="bouquetB" alt="">
+    </div>
+
+    <div class="hero-copy">
+      <h1 id="heroTitle">Las flores más<br><em>deseadas</em> de la ciudad</h1>
+      <p id="heroSub">Ramos hechos a mano, con base hidratada para lucir desde que llegan.</p>
+      <div class="hero-actions" id="heroActions">
+        <a class="btn" href="#catalogo">Ver catálogo</a>
+        <a class="btn ghost" id="heroWa" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+      </div>
+    </div>
+
+    <aside class="hero-card" id="heroCard">
+      <span class="tag" id="cardTag">Luxury Bouquet</span>
+      <strong id="cardName">Mi Amor</strong>
+      <span id="cardPrice">$2,850</span>
+    </aside>
+
+    <div class="hero-ctrl">
+      <button id="prev" aria-label="Anterior">←</button>
+      <div class="count"><b id="cur">01</b><i></i><span>03</span></div>
+      <button id="next" aria-label="Siguiente">→</button>
+    </div>
+    <div class="scroll-hint">desliza <i></i></div>
+  </section>
+
+  <!-- MARQUEE -->
+  <section class="marquee" aria-hidden="true">
+    <div class="track" id="track"></div>
+  </section>
+
+  <!-- CATÁLOGO -->
+  <section class="catalog" id="catalogo">
+    <div class="section-head">
+      <p class="kicker">Catálogo</p>
+      <h2 id="catTitle">Elige el ramo que <em>dice lo que sientes</em></h2>
+      <p class="lead">Todos incluyen envoltura a elección según existencia. Los tonos pueden variar con la disponibilidad del mercado, siempre cuidando la paleta.</p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- COLECCIÓN DESTACADA -->
+  <section class="featured" id="destacados">
+    <div class="featured-pin">
+      <div class="featured-head">
+        <p class="kicker">Colección destacada</p>
+        <h2 id="featTitle">Luxury <em>bouquets</em></h2>
+      </div>
+      <div class="featured-track" id="featTrack"></div>
+    </div>
+  </section>
+
+  <!-- HISTORIA -->
+  <section class="story" id="historia">
+    <div class="story-pin">
+      <div class="story-text">
+        <p class="kicker">Nosotros</p>
+        <h2 id="storyTitle">Flores y café, <em>en el mismo lugar</em></h2>
+        <p class="story-p">Satori nació para que regalar flores se sintiera especial: ramos coreanos, rosas premium, lilys, girasoles y tulipanes, siempre sobre base hidratada para que duren más.</p>
+        <p class="story-p">Si no encuentras lo que buscas, Satori Exclusive: nos cuentas la ocasión y diseñamos una pieza única desde $1,000.</p>
+        <div class="stats">
+          <div><b data-n="38">0</b><span>modelos de ramo</span></div>
+          <div><b data-n="1000">0</b><span>pesos, diseño exclusivo</span></div>
+          <div><b data-n="100">0</b><span>% hecho a mano</span></div>
+        </div>
+      </div>
+      <div class="story-imgs">
+        <img src="assets/p07.webp" alt="Petal Luxe" class="si a">
+        <img src="assets/p19.webp" alt="Queen" class="si b">
+        <img src="assets/p39.webp" alt="Satori Exclusive" class="si c">
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section class="contact" id="contacto">
+    <h2 id="ctaTitle">¿Para quién es <em>el ramo</em>?</h2>
+    <p>Escríbenos y lo armamos hoy.</p>
+    <a class="btn big" id="ctaWa" href="#" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+    <small>Teléfono 834 209 5585 · Ciudad Victoria, Tamaulipas</small>
+    <footer>© SATORI Flowers &amp; Coffee</footer>
+  </section>
+
+</main>
+
+<!-- FICHA DE PRODUCTO -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden>
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet-panel" id="sheetPanel" tabindex="-1" data-lenis-prevent>
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="Cerrar ficha">×</button>
+    <figure class="sheet-fig" id="sheetFig"><img id="sheetImg" alt=""></figure>
+    <div class="sheet-info" id="sheetInfo">
+      <p class="kicker" id="sheetTag"></p>
+      <h2 id="sheetName"></h2>
+      <p class="sheet-desc" id="sheetDesc"></p>
+      <dl class="sheet-meta">
+        <div><dt>Tamaño</dt><dd id="sheetSize"></dd></div>
+        <div><dt>Precio</dt><dd id="sheetPrice"></dd></div>
+      </dl>
+      <div class="sheet-qty" aria-label="Cantidad">
+        <button type="button" id="qtyMinus" aria-label="Quitar uno">−</button>
+        <output id="qtyVal">1</output>
+        <button type="button" id="qtyPlus" aria-label="Agregar uno">+</button>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn solid" id="sheetAdd" type="button">Agregar al carrito</button>
+        <a class="btn ghost-d" id="sheetWa" target="_blank" rel="noopener" href="#">Pedir solo este</a>
+      </div>
+      <p class="sheet-note">Los tonos pueden variar según disponibilidad del mercado.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CARRITO -->
+<aside class="drawer" id="drawer" aria-label="Carrito" hidden>
+  <div class="drawer-bg" id="drawerBg"></div>
+  <div class="drawer-panel" id="drawerPanel">
+    <header class="drawer-head">
+      <h2>Tu <em>pedido</em></h2>
+      <button class="sheet-close" id="drawerClose" type="button" aria-label="Cerrar carrito">×</button>
+    </header>
+    <ul class="drawer-list" id="drawerList" data-lenis-prevent></ul>
+    <p class="drawer-empty" id="drawerEmpty">Aún no agregas ningún ramo.</p>
+    <footer class="drawer-foot" id="drawerFoot">
+      <div class="drawer-total"><span>Total estimado</span><b id="drawerTotal">$0</b></div>
+      <p class="drawer-hint" id="drawerHint"></p>
+      <a class="btn solid wide" id="drawerSend" target="_blank" rel="noopener" href="#">Enviar pedido por WhatsApp</a>
+      <button class="drawer-clear" id="drawerClear" type="button">Vaciar carrito</button>
+    </footer>
+  </div>
+</aside>
+
+<!-- CORTINA DE TRANSICIÓN -->
+<div class="curtain" id="curtain" aria-hidden="true"><span>SATORI</span></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/Flip.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="data.js"></script>
+<script src="cart.js"></script>
+<script src="app.js"></script>
+<script src="fx.js"></script>
+<script src="ui.js"></script>
+<script src="premium.js"></script>
+<script src="distort.js"></script>
+</body>
+</html>
