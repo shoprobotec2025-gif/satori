@@ -55,38 +55,6 @@
     });
   })();
 
-  /* ================= CURSOR (solo desktop) ================= */
-  if (finePointer && !reduce) {
-    const c = $("#cursor"), label = c.firstElementChild;
-    html.classList.add("has-cursor");
-    gsap.set(c, { xPercent: -50, yPercent: -50, scale: .18, opacity: 0 });
-    const xTo = gsap.quickTo(c, "x", { duration: .35, ease: "power3" });
-    const yTo = gsap.quickTo(c, "y", { duration: .35, ease: "power3" });
-    let state = "", visible = false;
-    const setState = (s, text) => {
-      if (s === state) return;
-      state = s;
-      c.dataset.state = s;
-      if (text) label.textContent = text;
-      gsap.to(c, { scale: s === "view" ? 1 : s === "link" ? .42 : .18, duration: .45, ease: "expo.out", overwrite: "auto" });
-      gsap.to(label, { opacity: s === "view" ? 1 : 0, scale: s === "view" ? 1 : .6, duration: .3, overwrite: "auto" });
-    };
-    addEventListener("pointermove", e => {
-      if (e.pointerType !== "mouse") return;
-      xTo(e.clientX); yTo(e.clientY);
-      if (!visible) { visible = true; gsap.set(c, { x: e.clientX, y: e.clientY }); gsap.to(c, { opacity: 1, duration: .3 }); }
-    }, { passive: true });
-    html.addEventListener("mouseleave", () => { visible = false; gsap.to(c, { opacity: 0, duration: .3 }); });
-    document.addEventListener("pointerover", e => {
-      const t = e.target;
-      if (t.closest(".card .ph, .feat-ph, .pg-ph")) setState("view", "Ver");
-      else if (t.closest("#sheetBg")) setState("view", "Cerrar");
-      else if (t.closest("a, button, [role='button'], .chip")) setState("link");
-      else setState("idle");
-    });
-    addEventListener("pointerdown", () => gsap.to(c, { scale: "*=0.85", duration: .15, yoyo: true, repeat: 1 }));
-  }
-
   /* ================= BOTONES MAGNÉTICOS ================= */
   if (finePointer && !reduce) {
     document.querySelectorAll(".nav-cta, .nav-cart, .hero-actions .btn, .contact .btn.big, #sheetAdd, #drawerSend")

@@ -204,7 +204,7 @@
     for (let i = Math.max(0, t - 3); i <= Math.min(n - 1, t + 3); i++) loadLeaf(i);
   }
   function showRange(a, b) {
-    for (let i = Math.max(0, a); i <= Math.min(n - 1, b); i++) leaves[i].el.style.visibility = "visible";
+    for (let i = Math.max(0, a); i <= Math.min(n - 1, b); i++) leaves[i].el.style.display = "";
   }
 
   function apply() {
@@ -213,7 +213,7 @@
       setLeaf(i, i < k ? 1 : 0);
       L.fc.style.opacity = 0; L.bc.style.opacity = 0;
       const vis = desk ? (i >= k - 2 && i <= k + 1) : (i >= k && i <= k + 1);
-      L.el.style.visibility = vis ? "visible" : "hidden";
+      L.el.style.display = vis ? "" : "none";
       // solo la cara a la vista es interactiva
       const fOn = i === k, bOn = desk && i === k - 1;
       L.f.inert = !fOn; L.f.setAttribute("aria-hidden", !fOn);
@@ -275,6 +275,7 @@
     if (tabsEl) { tabsEl.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", !!chap && b.dataset.k === chap.k)); placeTabs(t, true); }
     wrap.style.setProperty("--el", (2 + 12 * t / maxK()).toFixed(1) + "px");
     wrap.classList.toggle("closed-front", desk && t === 0);
+    wrap.classList.toggle("at-cover", t === 0);
     wrap.classList.toggle("closed-back", desk && t === n);
     wrap.style.setProperty("--er", (2 + 12 * (1 - t / maxK())).toFixed(1) + "px");
   }
@@ -305,12 +306,12 @@
     // saltos largos: se hojean la primera y las últimas 4 hojas; las de en medio se acomodan ocultas
     if (list.length > 6) {
       const skip = list.slice(1, -4);
-      skip.forEach(i => { setLeaf(i, fwd ? 1 : 0); leaves[i].el.style.visibility = "hidden"; });
+      skip.forEach(i => { setLeaf(i, fwd ? 1 : 0); leaves[i].el.style.display = "none"; });
       list = [list[0], ...list.slice(-4)];
     }
     list.forEach(i => loadLeaf(i));
     loadAround(t);
-    list.forEach(i => (leaves[i].el.style.visibility = "visible"));
+    list.forEach(i => (leaves[i].el.style.display = ""));
     showRange(t - 2, t + 1);
     ui(t);
     if (reduce) { k = t; apply(); return; }

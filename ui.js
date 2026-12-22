@@ -37,7 +37,10 @@
   const info = $("#sheetInfo"), closeBtn = $("#sheetClose");
   let current = null, srcPh = null, qty = 1, busy = false, lastFocus = null, nameSplit = null;
 
-  const setQty = n => { qty = Math.max(1, Math.min(99, n)); $("#qtyVal").textContent = qty; updateSheetWa(); };
+  const setQty = n => {
+    qty = Math.max(1, Math.min(99, n)); $("#qtyVal").textContent = qty; updateSheetWa();
+    if (current) $("#sheetTotal").textContent = money(current.price * qty);
+  };
   function updateSheetWa() {
     const p = current; if (!p) return;
     $("#sheetWa").href = waText(`Hola Satori, me interesa el ramo ${p.name} (${p.from ? "desde " : ""}${money(p.price)})${qty > 1 ? ` · cantidad: ${qty}` : ""} 🌸`);
@@ -45,16 +48,48 @@
   $("#qtyMinus").onclick = () => setQty(qty - 1);
   $("#qtyPlus").onclick = () => setQty(qty + 1);
 
-  function fill(p) {
+  const catName = k => (CATS.find(c => c[0] === k) || [k, k])[1];
+  let switched = false, openTl = null;
+  function fill(p, tint) {
     $("#sheetTag").textContent = p.tag;
+    $("#sheetRef").textContent = "Ref. SAT-" + pid(p.id);
+    $("#sheetCat").textContent = catName(p.cat);
+    const more = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
+    $("#sheetMoreBox").hidden = !more.length;
+    $("#sheetMore").innerHTML = more.map(x => `<button type="button" class="sm-item" data-id="${x.id}" aria-label="Ver ${x.name}">
+        <img src="assets/sm/p${pid(x.id)}.webp" width="600" height="800" alt="" loading="lazy" decoding="async">
+        <span>${x.name}</span><b>${money(x.price)}</b></button>`).join("");
     $("#sheetName").textContent = p.name;
     $("#sheetDesc").textContent = p.desc;
     $("#sheetSize").textContent = p.size;
     $("#sheetPrice").innerHTML = (p.from ? "<small>desde</small> " : "") + money(p.price);
     sImg.alt = "Ramo " + p.name;
-    fig.style.setProperty("--tint", getComputedStyle(srcPh).getPropertyValue("--tint") || "#f7dfe5");
+    fig.style.setProperty("--tint", tint || getComputedStyle(srcPh).getPropertyValue("--tint") || "#f7dfe5");
     setQty(1);
+    info.scrollTop = 0;
   }
+
+  /* cambiar a otro ramo de la misma colección sin cerrar la ficha */
+  function switchTo(id) {
+    const p = byId(id); if (!p || busy || !current) return;
+    busy = true; switched = true;
+    const panel = $("#sheetPanel");
+    const swap = () => {
+      current = p;
+      if (nameSplit) { nameSplit.revert(); nameSplit = null; }
+      fill(p, fig.style.getPropertyValue("--tint"));
+      sImg.src = `assets/p${pid(p.id)}.webp`;
+      panel.scrollTo({ top: 0 });
+    };
+    if (reduce) { swap(); busy = false; return; }
+    const kids = [...info.children];
+    gsap.timeline({ onComplete: () => { busy = false; } })
+      .to([sImg, ...kids], { opacity: 0, y: 12, duration: .28, stagger: .015, ease: "power2.in" })
+      .add(() => { swap(); return sImg.decode ? sImg.decode().catch(() => {}) : null; })
+      .fromTo(sImg, { opacity: 0, scale: 1.04, y: 0 }, { opacity: 1, scale: 1, duration: .6, ease: "power3.out" }, "+=.05")
+      .fromTo(kids, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .5, stagger: .04, ease: "power3.out" }, "<.1");
+  }
+  $("#sheetMore").addEventListener("click", e => { const b = e.target.closest(".sm-item"); if (b) switchTo(+b.dataset.id); });
 
   /* Transición compartida: una copia de la foto viaja entre la tarjeta y la ficha.
      Se anima el recorte visible (clip) y la posición real de la imagen dentro de él,
@@ -85,7 +120,7 @@
   function openSheet(id, ph) {
     if (busy || current) return;
     const p = byId(id); if (!p) return;
-    busy = true; current = p; srcPh = ph; lastFocus = document.activeElement;
+    busy = true; current = p; srcPh = ph; switched = false; lastFocus = document.activeElement;
     if (nameSplit) { nameSplit.revert(); nameSplit = null; }
     fill(p);
     const cardImg = ph.querySelector("img");
@@ -102,7 +137,7 @@
     lockScroll(true);
     $("#sheetPanel").focus({ preventScroll: true });   // el foco entra al diálogo desde el inicio
     nameSplit = new SplitText("#sheetName", { type: "lines", mask: "lines" });
-    const parts = [$("#sheetTag"), $("#sheetDesc"), $(".sheet-meta"), $(".sheet-qty"), $(".sheet-actions"), $(".sheet-note")];
+    const parts = [$(".sheet-top"), $("#sheetDesc"), $(".sheet-feats"), $(".sheet-buy"), $(".sheet-actions"), $(".sheet-note"), $("#sheetMoreBox")];
     const swapHi = () => hiReady.then(ok => { if (ok && current === p) sImg.src = hi.src; });
 
     if (reduce) {
@@ -116,7 +151,7 @@
     gsap.set(fig, { visibility: "hidden" });
     gsap.set(ph, { visibility: "hidden" });
 
-    gsap.timeline({ onComplete: () => { gsap.set(fig, { visibility: "visible" }); ghost.remove(); swapHi(); busy = false; closeBtn.focus(); } })
+    openTl = gsap.timeline({ onComplete: () => { openTl = null; gsap.set(fig, { visibility: "visible" }); ghost.remove(); swapHi(); busy = false; closeBtn.focus(); } })
       // la nueva "página" se abre en círculo desde el ramo
       .fromTo(sheetBg, { clipPath: `circle(0% at ${ox}px ${oy}px)` },
         { clipPath: `circle(150% at ${ox}px ${oy}px)`, duration: .9, ease: "power2.inOut" }, 0)
@@ -128,6 +163,7 @@
   }
 
   function closeSheet(then) {
+    if (openTl) openTl.progress(1);        // cerrar durante la apertura: termina la apertura al instante
     if (busy || !current) return;
     busy = true;
     const ph = srcPh;
@@ -135,7 +171,7 @@
       sheet.hidden = true;
       html.classList.remove("sheet-open");
       gsap.set(ph, { visibility: "visible" });
-      gsap.set([info.children, closeBtn, fig], { clearProps: "all" });
+      gsap.set([info.children, closeBtn, fig, sImg], { clearProps: "all" });
       current = null; busy = false; srcPh = null; lockScroll(false);
       if (typeof then === "function") then();
       else if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
@@ -143,7 +179,7 @@
     };
     if (reduce) { done(); return; }
     const toClip = rectOf(ph);
-    const visible = toClip.y + toClip.h > 0 && toClip.y < innerHeight && ph.getClientRects().length > 0;
+    const visible = !switched && toClip.y + toClip.h > 0 && toClip.y < innerHeight && ph.getClientRects().length > 0;
     const ox = toClip.x + toClip.w / 2, oy = toClip.y + toClip.h / 2;
     const tl = gsap.timeline({ onComplete: done });
     tl.to([...info.children, closeBtn], { y: 10, opacity: 0, duration: .3, stagger: .02, ease: "power2.in" }, 0);

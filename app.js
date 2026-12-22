@@ -98,7 +98,7 @@ function goTo(i) {
 }
 function restartAuto() {
   clearInterval(auto);
-  if (!reduce) auto = setInterval(() => goTo(idx + 1), 8500);   // da tiempo a la secuencia completa
+  if (!reduce) auto = setInterval(() => { if (heroLive) goTo(idx + 1); }, 8500);   // da tiempo a la secuencia completa
 }
 $("#next").onclick = () => goTo(idx + 1);
 $("#prev").onclick = () => goTo(idx - 1);
@@ -112,8 +112,18 @@ hero.addEventListener("pointerup", e => {
   if (Math.abs(dx) > 60) goTo(idx + (dx < 0 ? 1 : -1));
 });
 
+// el hero solo se anima mientras está en pantalla (ahorra CPU y batería fuera de él)
+let heroLive = true;
+function setHeroLive(on) {
+  if (heroLive === on) return;
+  heroLive = on;
+  gsap.getTweensOf(".bk, .petal, .scroll-hint i").forEach(t => (on ? t.resume() : t.pause()));
+}
+ScrollTrigger.create({ trigger: hero, start: "top bottom", end: "bottom top", onToggle: self => setHeroLive(self.isActive), onRefresh: self => setHeroLive(self.isActive) });
+
 // flotación continua + parallax de mouse (todo con GSAP/seno, determinista)
 if (!reduce) gsap.ticker.add((time) => {
+  if (!heroLive) return;
   const y = Math.sin(time * 1.1) * 14, r = Math.sin(time * .8) * 1.6;
   gsap.set("#stage", { y, rotate: r });
   gsap.set("#glow", { scale: 1 + Math.sin(time * .9) * .05 });
@@ -202,7 +212,9 @@ gsap.to("#bigWord", { scrollTrigger: { trigger: hero, start: "top top", end: "bo
   t.innerHTML = [...words, ...words, ...words, ...words].map(w => `<span>${w}</span>`).join("");
   const half = t.scrollWidth / 2;
   if (reduce) return;
-  gsap.to(t, { x: -half, duration: 38, ease: "none", repeat: -1 });
+  const run = gsap.to(t, { x: -half, duration: 38, ease: "none", repeat: -1 });
+  const sync = self => (self.isActive ? run.resume() : run.pause());
+  ScrollTrigger.create({ trigger: t, start: "top bottom", end: "bottom top", onToggle: sync, onRefresh: sync });
   gsap.to(t, { scrollTrigger: { trigger: ".marquee", scrub: .6 }, skewX: -4 });
 })();
 
@@ -265,29 +277,6 @@ function revealCards(cards) {
 const cards = gsap.utils.toArray(".card");
 if (reduce) cards.forEach(c => c.classList.add("in"));
 else { gsap.set(cards, { opacity: 0 }); revealCards(cards); }
-
-/* Inclinación 3D suave + brillo que sigue al cursor (solo desktop) */
-if (canHover) {
-  cards.forEach(c => {
-    const im = c.querySelector(".ph img"), glare = c.querySelector(".glare");
-    const rx = gsap.quickTo(c, "rotationX", { duration: .6, ease: "power3" });
-    const ry = gsap.quickTo(c, "rotationY", { duration: .6, ease: "power3" });
-    // la foto se desplaza al revés que la tarjeta: sensación de profundidad
-    const px = gsap.quickTo(im, "x", { duration: .8, ease: "power3" });
-    const py = gsap.quickTo(im, "y", { duration: .8, ease: "power3" });
-    gsap.set(c, { transformPerspective: 1000 });
-    c.addEventListener("pointermove", e => {
-      const r = c.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
-      ry(nx * 7); rx(-ny * 7);
-      px(nx * -6); py(ny * -6);
-      glare.style.setProperty("--gx", (nx + .5) * 100 + "%");
-      glare.style.setProperty("--gy", (ny + .5) * 100 + "%");
-    });
-    c.addEventListener("pointerenter", () => gsap.to(glare, { opacity: 1, duration: .4 }));
-    c.addEventListener("pointerleave", () => { rx(0); ry(0); px(0); py(0); gsap.to(glare, { opacity: 0, duration: .5 }); });
-  });
-}
 
 /* Filtros: reacomodo real con GSAP Flip */
 let flipTl = null;
