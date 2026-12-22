@@ -119,14 +119,18 @@
 
   <!-- CATÁLOGO -->
   <section class="catalog" id="catalogo">
-    <div class="section-head">
-      <p class="kicker">Catálogo</p>
-      <h2 id="catTitle">Elige el ramo que <em>dice lo que sientes</em></h2>
-      <p class="lead">Todos incluyen envoltura a elección según existencia. Los tonos pueden variar con la disponibilidad del mercado, siempre cuidando la paleta.</p>
-    </div>
-    <div class="view-switch" id="viewSwitch" role="group" aria-label="Forma de ver el catálogo">
-      <button type="button" data-view="book" aria-pressed="true">Libro</button>
-      <button type="button" data-view="grid" aria-pressed="false">Cuadrícula</button>
+    <div class="cat-head">
+      <div class="cat-head-l">
+        <p class="kicker">Catálogo</p>
+        <h2 id="catTitle">Elige el ramo que <em>dice lo que sientes</em></h2>
+      </div>
+      <div class="cat-head-r">
+        <p class="lead">Todos incluyen envoltura a elección según existencia. Los tonos pueden variar con la disponibilidad del mercado, siempre cuidando la paleta.</p>
+        <div class="view-switch" id="viewSwitch" role="group" aria-label="Forma de ver el catálogo">
+          <button type="button" data-view="book" aria-pressed="true">Libro</button>
+          <button type="button" data-view="grid" aria-pressed="false">Cuadrícula</button>
+        </div>
+      </div>
     </div>
 
     <!-- catálogo en forma de libro (book.js) -->
@@ -134,7 +138,10 @@
       <nav class="book-ribbons" id="bookRibbons" aria-label="Capítulos del catálogo"></nav>
       <div class="book-stage" id="bookStage">
         <div class="book" id="book" role="region" aria-roledescription="libro" aria-label="Catálogo SATORI. Usa las flechas del teclado para pasar las páginas.">
+          <span class="board l" aria-hidden="true"></span><span class="board r" aria-hidden="true"></span>
           <span class="edges l" aria-hidden="true"></span><span class="edges r" aria-hidden="true"></span>
+          <span class="headband t" aria-hidden="true"></span><span class="headband b" aria-hidden="true"></span>
+          <span class="marker" aria-hidden="true"></span>
           <span class="book-shadow" aria-hidden="true"></span>
         </div>
       </div>

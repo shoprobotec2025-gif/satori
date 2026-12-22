@@ -30,7 +30,9 @@
   if (loose.length) chapters.push({ k: "otros", label: "Más", items: loose });
 
   const P = [{ t: "cover" }, { t: "index" }];
-  chapters.forEach(c => { c.first = P.length; c.items.forEach(p => P.push({ t: "prod", p, c })); });
+  // cada colección abre con su propia página (portadilla) y luego sus ramos
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+  chapters.forEach((c, i) => { c.first = P.length; c.num = ROMAN[i] || i + 1; P.push({ t: "chap", c }); c.items.forEach(p => P.push({ t: "prod", p, c })); });
   P.push({ t: "exclusive" });
   if (P.length % 2 === 0) P.push({ t: "notes" });    // la contraportada debe caer (índice impar) al reverso de la última hoja
   P.push({ t: "back" });
@@ -52,6 +54,7 @@
   function render(pg, j) {
     switch (pg.t) {
       case "cover": return `<div class="pg cover" data-go="1">
+        <i class="cv-corners" aria-hidden="true"></i>
         <div class="cv-frame">${flowerSVG}
           <p class="cv-k">Catálogo · Colección</p>
           <h3 class="cv-title">SATORI</h3>
@@ -68,17 +71,31 @@
         <ol class="idx-list">${chapters.map(c => `<li><button type="button" data-page="${c.first}"><span>${c.label}</span><i></i><b>${c.first}</b></button></li>`).join("")}
           <li><button type="button" data-page="${P.findIndex(x => x.t === "exclusive")}"><span>Satori Exclusive</span><i></i><b>${P.findIndex(x => x.t === "exclusive")}</b></button></li></ol>
         ${folio(j)}</div>`;
+      case "chap": {
+        const { c } = pg, min = Math.min(...c.items.map(x => x.price)), n3 = c.items.slice(0, 3);
+        return `<div class="pg chap" style="--mat:${TINT[c.k] || "#FBD9E4"}">${run("SATORI", "Colección")}
+          <div class="ch-body">
+            <p class="ch-num">Capítulo ${c.num}</p>
+            <h3 class="ch-title">${c.label}</h3>
+            <span class="ch-rule" aria-hidden="true"><i></i></span>
+            <p class="ch-count">${c.items.length} ${c.items.length === 1 ? "diseño" : "diseños"} · desde ${money(min)}</p>
+            <div class="ch-thumbs n${n3.length}">${n3.map((x, q) => `<button type="button" class="ch-th" data-page="${c.first + 1 + q}" aria-label="Ir a ${x.name}">
+              <img alt="" width="600" height="800" decoding="async" data-src="assets/sm/p${pid(x.id)}.webp" data-srcset="assets/sm/p${pid(x.id)}.webp 600w"></button>`).join("")}</div>
+          </div>
+          ${folio(j)}</div>`;
+      }
       case "prod": {
-        const { p, c } = pg, first = c.items[0] === p;
-        return `<div class="pg prod${first ? " chap-first" : ""}" style="--mat:${TINT[c.k] || "#FBD9E4"}">${run("SATORI", c.label)}
-          ${first ? `<span class="pg-chap" aria-hidden="true">${c.label}</span>` : ""}
+        const { p, c } = pg;
+        return `<div class="pg prod" style="--mat:${TINT[c.k] || "#FBD9E4"}">${run("SATORI", c.label)}
           <div class="pg-ph" role="button" tabindex="0" data-id="${p.id}" aria-label="Ver ficha de ${p.name}">
             <img alt="Ramo ${p.name}" width="600" height="800" decoding="async"
               data-src="assets/sm/p${pid(p.id)}.webp" data-srcset="assets/sm/p${pid(p.id)}.webp 600w, assets/p${pid(p.id)}.webp 1000w">
+            <i class="pc" aria-hidden="true"></i>
           </div>
           <div class="pg-info">
             <p class="pg-tag">${p.tag}</p>
             <h3 class="pg-name">${p.name}</h3>
+            <p class="pg-meta"><span>Tamaño ${p.size}</span><span>Ref. SAT-${pid(p.id)}</span></p>
             <p class="pg-desc">${p.desc}</p>
             <div class="pg-row">
               <span class="pg-price">${p.from ? "<small>desde</small>" : ""}${money(p.price)}</span>
@@ -114,11 +131,12 @@
   function size() {
     const vw = document.documentElement.clientWidth, vh = window.innerHeight;
     if (desk) {
-      W = Math.round(clamp(Math.min((Math.min(vw, 1240) - 120) / 2, (vh - 250) / 1.38), 280, 540));
+      // ancho: deja lugar para pestañas y flechas a los lados; alto: casi toda la pantalla bajo la barra
+      W = Math.round(clamp(Math.min((vw - 390) / 2, (vh - 150) / 1.38), 280, 700));
       H = Math.round(W * 1.38);
     } else {
-      W = Math.round(clamp(Math.min(vw - 28, (vh - 190) / 1.52), 270, 460));
-      H = Math.round(W * 1.52);
+      W = Math.round(clamp(Math.min(vw - 44, (vh - 150) / 1.46), 270, 480));
+      H = Math.round(W * 1.46);
     }
     wrap.style.setProperty("--pw", W + "px");
     wrap.style.setProperty("--ph", H + "px");
@@ -145,7 +163,9 @@
         fg: f.querySelector(".gloss"), bg: b.querySelector(".gloss"), fc: f.querySelector(".cast"), bc: b.querySelector(".cast") });
     }
     k = leafFor(page);
+    buildTabs();
     apply();
+    if (tabsEl) placeTabs(k, false);
   }
 
   // hoja que hay que tener pasada para ver la página j
@@ -207,6 +227,35 @@
     }
   }
 
+  /* ---------- pestañas de índice en el canto del libro (escritorio) ---------- */
+  let tabsEl = null;
+  function buildTabs() {
+    if (tabsEl) tabsEl.remove();
+    tabsEl = null;
+    if (!desk) return;
+    tabsEl = document.createElement("div");
+    tabsEl.className = "tabs";
+    tabsEl.style.setProperty("--n", chapters.length);
+    tabsEl.innerHTML = chapters.map((c, i) => `<button type="button" class="tab" data-k="${c.k}" style="--c:${TINT[c.k] || "#FBD9E4"};--i:${i}" aria-label="Ir a ${c.label}"><span>${c.label}</span></button>`).join("");
+    book.appendChild(tabsEl);
+    tabsEl.querySelectorAll(".tab").forEach(b => b.classList.add("r"));
+  }
+  function placeTabs(t, animate) {
+    if (!tabsEl) return;
+    tabsEl.querySelectorAll(".tab").forEach(b => {
+      const c = chapters.find(x => x.k === b.dataset.k);
+      const right = Math.floor(c.first / 2) >= t;           // la pestaña viaja con su hoja
+      if (b.classList.contains("r") === right) return;
+      if (!animate || reduce) { b.classList.toggle("r", right); b.classList.toggle("l", !right); return; }
+      // se esconde bajo las hojas, cambia de lado y vuelve a asomar
+      const inward = right ? 1 : -1;                          // hacia el centro del libro
+      gsap.timeline()
+        .to(b, { x: inward * 70, opacity: 0, duration: .28, ease: "power2.in" })
+        .add(() => { b.classList.toggle("r", right); b.classList.toggle("l", !right); gsap.set(b, { x: right ? -70 : 70 }); })
+        .to(b, { x: 0, opacity: 1, duration: .5, ease: "power3.out" }, "+=.35");
+    });
+  }
+
   function ui(t) {
     const total = P.length - 2;                       // sin portada ni contraportada
     let label;
@@ -222,6 +271,7 @@
     const pg = desk ? [2 * t - 1, 2 * t] : [t];
     const chap = chapters.find(c => pg.some(j => P[j] && P[j].c === c));
     ribbons.querySelectorAll("button").forEach(b => b.classList.toggle("on", !!chap && b.dataset.k === chap.k));
+    if (tabsEl) { tabsEl.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", !!chap && b.dataset.k === chap.k)); placeTabs(t, true); }
     wrap.style.setProperty("--el", (2 + 12 * t / maxK()).toFixed(1) + "px");
     wrap.classList.toggle("closed-front", desk && t === 0);
     wrap.classList.toggle("closed-back", desk && t === n);
@@ -357,6 +407,8 @@
       if (ev.type !== "click") window.open(link.href, "_blank", "noopener");
       return ev.type !== "click";
     }
+    const tab = target.closest(".tab");
+    if (tab) { const c = chapters.find(x => x.k === tab.dataset.k); if (c) flipTo(leafFor(c.first)); return true; }
     const idx = target.closest("[data-page]");
     if (idx) { flipTo(leafFor(+idx.dataset.page)); return true; }
     const go = target.closest("[data-go]");
