@@ -124,8 +124,32 @@
       <h2 id="catTitle">Elige el ramo que <em>dice lo que sientes</em></h2>
       <p class="lead">Todos incluyen envoltura a elección según existencia. Los tonos pueden variar con la disponibilidad del mercado, siempre cuidando la paleta.</p>
     </div>
-    <div class="filters" id="filters"></div>
-    <div class="grid" id="grid"></div>
+    <div class="view-switch" id="viewSwitch" role="group" aria-label="Forma de ver el catálogo">
+      <button type="button" data-view="book" aria-pressed="true">Libro</button>
+      <button type="button" data-view="grid" aria-pressed="false">Cuadrícula</button>
+    </div>
+
+    <!-- catálogo en forma de libro (book.js) -->
+    <div class="book-wrap" id="bookWrap">
+      <nav class="book-ribbons" id="bookRibbons" aria-label="Capítulos del catálogo"></nav>
+      <div class="book-stage" id="bookStage">
+        <div class="book" id="book" role="region" aria-roledescription="libro" aria-label="Catálogo SATORI. Usa las flechas del teclado para pasar las páginas.">
+          <span class="edges l" aria-hidden="true"></span><span class="edges r" aria-hidden="true"></span>
+          <span class="book-shadow" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="book-ui">
+        <button class="bk-btn" id="bookPrev" type="button" aria-label="Página anterior">←</button>
+        <div class="bk-mid"><span class="bk-count" id="bookCount" aria-live="polite"></span><span class="bk-track"><span class="bk-bar" id="bookBar"></span></span></div>
+        <button class="bk-btn" id="bookNext" type="button" aria-label="Página siguiente">→</button>
+      </div>
+      <p class="book-hint" id="bookHint">Arrastra las hojas o toca los bordes para pasar de página</p>
+    </div>
+
+    <div class="grid-view" id="gridView" hidden>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="grid"></div>
+    </div>
   </section>
 
   <!-- COLECCIÓN DESTACADA -->
@@ -234,5 +258,6 @@
 <script src="ui.js"></script>
 <script src="premium.js"></script>
 <script src="distort.js"></script>
+<script src="book.js"></script>
 </body>
 </html>

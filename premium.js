@@ -79,7 +79,7 @@
     html.addEventListener("mouseleave", () => { visible = false; gsap.to(c, { opacity: 0, duration: .3 }); });
     document.addEventListener("pointerover", e => {
       const t = e.target;
-      if (t.closest(".card .ph, .feat-ph")) setState("view", "Ver");
+      if (t.closest(".card .ph, .feat-ph, .pg-ph")) setState("view", "Ver");
       else if (t.closest("#sheetBg")) setState("view", "Cerrar");
       else if (t.closest("a, button, [role='button'], .chip")) setState("link");
       else setState("idle");

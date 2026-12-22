@@ -136,9 +136,10 @@
       html.classList.remove("sheet-open");
       gsap.set(ph, { visibility: "visible" });
       gsap.set([info.children, closeBtn, fig], { clearProps: "all" });
-      current = null; busy = false; lockScroll(false);
+      current = null; busy = false; srcPh = null; lockScroll(false);
       if (typeof then === "function") then();
-      else if (lastFocus) lastFocus.focus({ preventScroll: true });
+      else if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+      else { const b = document.getElementById("bookNext"); if (b) b.focus({ preventScroll: true }); }
     };
     if (reduce) { done(); return; }
     const toClip = rectOf(ph);
