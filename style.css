@@ -582,3 +582,26 @@ html.has-cursor,html.has-cursor *{cursor:none!important}
 .is-mob .book{margin-left:-10px}
 .marker{transition:opacity .5s}
 .closed-back .marker{opacity:0}
+
+/* logo de la florería */
+.brand{flex-direction:row;align-items:center;gap:12px}
+.brand .brand-txt{display:flex;flex-direction:column;font:inherit;letter-spacing:inherit;text-transform:none;opacity:1;margin:0}
+.brand-logo{width:46px;height:46px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 4px 12px rgba(0,0,0,.18)}
+.cv-logo{width:6.4em;height:6.4em;border-radius:50%;margin-bottom:.9em;box-shadow:0 0 0 .22em rgba(255,255,255,.7),0 0 0 .3em rgba(77,8,37,.35),0 14px 30px rgba(77,8,37,.25)}
+.bc-in .cv-logo{width:5.4em;height:5.4em}
+@media (max-width:820px){
+  .brand{gap:9px}
+  .brand-logo{width:38px;height:38px}
+  /* el ramo baja para no tapar "Ciudad Victoria · Tamaulipas" */
+  .stage{top:calc(132px + 21svh);height:42svh}
+  /* encabezado del catálogo más compacto */
+  .cat-head .lead{font-size:13px;line-height:1.55;max-width:34em}
+  .cat-head h2{font-size:clamp(32px,9vw,40px)}
+  .catalog{padding-top:64px}
+}
+@media (max-width:820px){
+  .brand{font-size:16px;letter-spacing:.24em}
+  .brand span{white-space:nowrap;font-size:8px;letter-spacing:.2em;margin-top:5px}
+  .nav-cta{white-space:nowrap;padding:11px 15px;font-size:10.5px;letter-spacing:.14em}
+}
+@media (max-width:380px){ .brand span{display:none} }

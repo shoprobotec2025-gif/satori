@@ -39,6 +39,7 @@
   const LAST = P.length - 1;
 
   const bagSVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/><path d="M12 11.5v5M9.5 14h5"/></svg>`;
+  const logoIMG = `<img class="cv-logo" src="assets/logo.webp" width="160" height="160" alt="Logo Satori Flores y Café" decoding="async">`;
   const flowerSVG = `<svg class="cv-mark" viewBox="0 0 64 64" aria-hidden="true">
     <path d="M32 40c0 9-3 15-8 20" fill="none" stroke="#478C0B" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M27 52c-7-1-11-5-12-11 6 0 11 4 12 11z" fill="#478C0B"/>
@@ -55,7 +56,7 @@
     switch (pg.t) {
       case "cover": return `<div class="pg cover" data-go="1">
         <i class="cv-corners" aria-hidden="true"></i>
-        <div class="cv-frame">${flowerSVG}
+        <div class="cv-frame">${logoIMG}
           <p class="cv-k">Catálogo · Colección</p>
           <h3 class="cv-title">SATORI</h3>
           <p class="cv-sub">Flowers &amp; Coffee</p>
@@ -116,7 +117,7 @@
         </div>${folio(j)}</div>`;
       case "notes": return `<div class="pg notes">${run("SATORI", "Notas")}<div class="notes-lines"></div>${folio(j)}</div>`;
       case "back": return `<div class="pg backc">
-        <div class="bc-in">${flowerSVG}
+        <div class="bc-in">${logoIMG}
           <h3 class="bc-title">SATORI</h3><p class="bc-sub">Flowers &amp; Coffee</p>
           <a class="buy big light" target="_blank" rel="noopener" href="${wa("Hola Satori, quiero hacer un pedido 🌸")}">Pedir por WhatsApp</a>
           <button class="bc-again" type="button" data-go="0">Volver a la portada</button>
